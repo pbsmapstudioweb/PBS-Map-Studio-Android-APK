@@ -1,0 +1,55 @@
+name: Build APK
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Instalar dependencias
+        run: npm install
+      - name: Montar site local (Three.js dentro do app)
+        run: |
+          mkdir -p www/lib/three
+          cp index.html manifest.webmanifest sw.js icon-192.png icon-512.png app-icon.png pbs-native.js www/
+          cp -r node_modules/three/build www/lib/three/build
+          mkdir -p www/lib/three/examples
+          cp -r node_modules/three/examples/jsm www/lib/three/examples/jsm
+          sed -i 's#https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js#./lib/three/build/three.module.js#; s#https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/#./lib/three/examples/jsm/#' www/index.html
+          sed -i 's#<script type="importmap">#<script src="pbs-native.js"></script><script type="importmap">#' www/index.html
+          grep -c "lib/three" www/index.html
+      - name: Criar projeto Android
+        run: |
+          npx cap add android
+          npx cap sync android
+      - name: Icone do app
+        run: |
+          R=android/app/src/main/res
+          rm -f $R/mipmap-anydpi-v26/ic_launcher*.xml
+          for p in mdpi:48 hdpi:72 xhdpi:96 xxhdpi:144 xxxhdpi:192; do
+            d=${p%%:*}; s=${p##*:}
+            for n in ic_launcher ic_launcher_round ic_launcher_foreground; do
+              convert app-icon.png -resize ${s}x${s} $R/mipmap-$d/$n.png
+            done
+          done
+      - name: Compilar APK
+        working-directory: android
+        run: ./gradlew assembleDebug --no-daemon
+      - name: Publicar APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk PBS-Map-Studio.apk
+          gh release create "apk-${{ github.run_number }}" PBS-Map-Studio.apk --title "PBS Map Studio APK #${{ github.run_number }}" --notes "APK de teste (ALPHA). Baixe PBS-Map-Studio.apk e instale."
+          
