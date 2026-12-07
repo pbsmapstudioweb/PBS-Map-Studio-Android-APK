@@ -241,6 +241,48 @@ body.ineditor .viewport:fullscreen #pbsMini{bottom:60px;right:70px;position:fixe
 @keyframes pbsIn{from{opacity:0;transform:scale(.55) rotate(-8deg)}to{opacity:1;transform:none}}
 @keyframes pbsUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 @keyframes pbsBar{to{width:100%}}
+/* 16.11: remove botões duplicados (a função continua ligada ao botão que permanece) */
+#nHelp,#nSettings,#nHome{display:none!important}
+#nLang{white-space:nowrap;font-size:12px;padding-left:8px;padding-right:8px}
+.editorrail:not(.viewportRail) [data-rail="settings"],.editorrail:not(.viewportRail) [data-rail="tutorial"]{display:none!important}
+#pbsBottomNav [data-pbsnav="models"],#pbsBottomNav [data-pbsnav="textures"],#pbsBottomNav [data-pbsnav="help"]{display:none!important}
+#gridBtn,#faceModeBtn,#pbsBoxBtn,#pbsLassoBtn,#cubeBtn,#planeBtn,#deleteBtn,.leftcol [data-mode],#renameObjectBtn,#hideObjectBtn,#deleteObjectBtn{display:none!important}
+.sectiontitle:has(+ .toolset > #renameObjectBtn),.toolset:has(> #renameObjectBtn){display:none!important}
+body.ineditor .viewport:fullscreen #pbsDockUndo,body.ineditor .viewport:fullscreen #pbsDockRedo,body.ineditor .viewport:fullscreen #pbsDock .pbsSep{display:none!important}
+
+/* 16.12: espelho do modo tela cheia (visualizador 3D sempre ativo) */
+.viewport.pbsvfs{height:100vh!important;min-height:100vh!important;width:100vw!important;border-radius:0;background:#17131d}
+.viewport.pbsvfs #canvasbox{inset:0}
+.viewport.pbsvfs .viewportlabel{top:12px;left:12px}
+.viewport.pbsvfs .modal,.viewport.pbsvfs .cropmodal{position:absolute!important;inset:0!important;z-index:80!important}
+.viewport.pbsvfs .floatPanel{position:absolute!important;top:10px!important;bottom:10px!important;width:min(320px,80vw)!important;max-height:calc(100% - 20px)!important;overflow:auto!important;z-index:17!important}
+.viewport.pbsvfs .leftcol.floatPanel{left:10px!important;right:auto!important}
+.viewport.pbsvfs .rightcol.floatPanel{right:58px!important;left:auto!important}
+body.ineditor .viewport.pbsvfs .editorrail{display:flex}
+body.ineditor .viewport.pbsvfs .uiToggle{position:absolute}
+body.ineditor .viewport.pbsvfs .viewportlabel{max-width:calc(100% - 100px)}
+body.ineditor .viewport.pbsvfs .viewportRail{display:flex!important}
+body.ineditor .viewport.pbsvfs .uiToggle,body.ineditor .viewport.pbsvfs .uiExit{display:block!important}
+body.ineditor .viewport.pbsvfs .uiToggle{right:9px;top:9px}
+body.ineditor .viewport.pbsvfs .viewportHistory{position:absolute;z-index:16;top:9px;left:50%;transform:translateX(-50%);display:flex;gap:6px}
+body.ineditor .viewport.pbsvfs .uiExit{position:absolute;z-index:16;top:9px;left:9px;background:#211a2bdf;border:1px solid #684d71;border-radius:9px;padding:7px 10px;font-size:12px;color:#fff}
+body.ineditor .viewport.pbsvfs~.bottomtools,body.ineditor .top{display:block}
+body.ineditor:has(.viewport.pbsvfs) .top,body.ineditor:has(.viewport.pbsvfs) .bottomtools{display:none!important}
+body.ineditor:has(.viewport.pbsvfs) .editorrail:not(.viewportRail){display:none!important}
+body.ineditor .viewport.pbsvfs .editorrail{display:flex!important}
+.viewport.pbsvfs .pbs-toast,.viewport.pbsvfs .saveasmodal{position:absolute!important}
+body.ineditor .viewport:not(.pbsvfs) .viewportHistory{display:none}
+@media (max-height:600px),(max-width:900px){body.ineditor .viewport.pbsvfs .viewportHistory button,body.ineditor .viewport.pbsvfs .uiToggle,body.ineditor .viewport.pbsvfs .uiExit{padding:4px 8px;font-size:11px;border-radius:8px}body.ineditor .viewport.pbsvfs .uiToggle{top:6px;right:6px}body.ineditor .viewport.pbsvfs .uiExit{top:6px;left:6px}body.ineditor .viewport.pbsvfs .viewportHistory{top:6px;gap:4px}}
+body.ineditor .viewport.pbsvfs .pbsModeTag{top:54px}
+body.ineditor .viewport.pbsvfs #pbsMini{bottom:60px;right:70px;position:fixed;z-index:60}
+.viewport.pbsvfs #pbsMusicModal{z-index:200}
+body.ineditor .viewport.pbsvfs #pbsDockUndo,body.ineditor .viewport.pbsvfs #pbsDockRedo,body.ineditor .viewport.pbsvfs #pbsDock .pbsSep{display:none!important}
+.viewport.pbsvfs{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;max-width:none!important;max-height:none!important;margin:0!important;border-radius:0!important;z-index:2000!important;background:#000}
+body.pbsVfs .top,body.pbsVfs .bottomtools,body.pbsVfs #pbsBottomNav,body.pbsVfs .editorrail:not(.viewportRail){display:none!important}
+body.pbsVfs .modal{z-index:2600}
+body.pbsVfs #pbsMini{z-index:2500}
+.pbsStatsLine{padding:4px 12px;font-size:12px;color:#cdb3c9}
+body.pbsVfs #pbsSelCard{top:44px!important}
 </style>
 </head>
 <body><div id="pbsIntro" aria-hidden="true"><img src="app-icon.png" alt=""><h1>PBS <span>Map</span> Studio</h1><p>Crie. Edite. Explore.</p><p class="cr" id="pbsIntroCr"></p><div class="bar"><i></i></div><small>Toque para pular</small></div><script>(function(){var CREDITO='Criado por pbsmapstudioweb';var el=document.getElementById('pbsIntro');if(!el)return;document.getElementById('pbsIntroCr').textContent=CREDITO;window.__pbsCredit=CREDITO;var seen=false;try{seen=sessionStorage.getItem('pbs_intro_seen')==='1'}catch(e){}if(seen){el.remove();return}var t0=Date.now(),done=false;function close(){if(done)return;done=true;try{sessionStorage.setItem('pbs_intro_seen','1')}catch(e){}el.classList.add('out');setTimeout(function(){el.remove()},800)}el.addEventListener('click',close);setTimeout(close,3300);window.__pbsIntroClose=close})()</script><div class="app">
@@ -281,7 +323,7 @@ body.ineditor .viewport:fullscreen #pbsMini{bottom:60px;right:70px;position:fixe
 <div id="pbsMini"><button id="pbsMiniOpen" title="Abrir player"><span>♫</span><b id="pbsMiniTitle">—</b></button><button id="pbsMiniPlay">▶</button><button id="pbsMiniNext">⏭</button></div>
 <nav id="pbsBottomNav" aria-label="Navegação do editor"><div class="pbsNavBtns"><button data-pbsnav="home" class="active"><i>⌂</i><span>Início</span></button><button data-pbsnav="projects"><i>▤</i><span>Projetos</span></button><button data-pbsnav="models"><i>◈</i><span>Modelos</span></button><button data-pbsnav="textures"><i>▦</i><span>Texturas</span></button><button data-pbsnav="help"><i>?</i><span>Ajuda</span></button></div><div class="pbsStatus"><span id="pbsStats" title="Objetos · vértices · triângulos"></span><span class="pbsReady"><i></i>Pronto para editar</span></div></nav>
 <section id="projectHome" class="projecthome">
-  <header class="nhead"><div class="nbrand"><img src="app-icon.png" alt=""><div class="nbrandtxt"><strong>PBS <span>Map</span> Studio</strong><small>Crie. Edite. Explore.</small></div><span class="nver">v0.26.16.10</span></div><div class="nicons"><button id="nMusic" title="Música">♫</button><button id="nHelp" title="Ajuda">?</button><button id="nSettings" title="Configurações">⚙</button><button id="nHome" title="Início">⌂</button></div></header>
+  <header class="nhead"><div class="nbrand"><img src="app-icon.png" alt=""><div class="nbrandtxt"><strong>PBS <span>Map</span> Studio</strong><small>Crie. Edite. Explore.</small></div><span class="nver">v0.26.16.12</span></div><div class="nicons"><button id="nMusic" title="Música">♫</button><button id="nHelp" title="Ajuda">?</button><button id="nSettings" title="Configurações">⚙</button><button id="nHome" title="Início">⌂</button></div></header>
   <div class="nbody">
     <nav class="nside" aria-label="Menu principal">
       <button class="nnav active" data-nav="home"><i>⌂</i><span>Início</span></button>
@@ -305,7 +347,7 @@ body.ineditor .viewport:fullscreen #pbsMini{bottom:60px;right:70px;position:fixe
       </div>
       <div class="nfoot">
         <div class="ntip"><b>ⓘ Dica do Dia</b><p id="nTip">Use a ferramenta Selecionar para escolher objetos no seu mapa.</p><i>💡</i></div>
-        <div class="nabout"><b>Sobre o PBS Map Studio</b><p><strong>PBS Map Studio</strong> <em>v0.26.16.10</em></p><small>Feito com ♥ para a comunidade do Proton Bus! · Criado por pbsmapstudioweb</small><span class="nbons">Bons mapas!</span></div>
+        <div class="nabout"><b>Sobre o PBS Map Studio</b><p><strong>PBS Map Studio</strong> <em>v0.26.16.12</em></p><small>Feito com ♥ para a comunidade do Proton Bus! · Criado por pbsmapstudioweb</small><span class="nbons">Bons mapas!</span></div>
       </div>
     </main>
   </div>
@@ -1285,7 +1327,7 @@ function animate(){try{pbsAutoClip()}catch(e){}requestAnimationFrame(animate);or
 (function(){
 // ---- dicionário PT -> [EN, ES, FR] (chave = texto sem símbolos nas pontas)
 const D={
-"Projeto":["Project","Proyecto","Projet"],"Exportar PNG":["Export PNG","Exportar PNG","Exporter PNG"],
+"Projeto":["Project","Proyecto","Projet"],"Projeto / visualização":["Project / view","Proyecto / vista","Projet / vue"],"Estatísticas":["Statistics","Estadísticas","Statistiques"],"Exportar PNG":["Export PNG","Exportar PNG","Exporter PNG"],
 "Tela inicial":["Home","Inicio","Accueil"],"Novo projeto":["New project","Nuevo proyecto","Nouveau projet"],"Desfazer":["Undo","Deshacer","Annuler"],"Refazer":["Redo","Rehacer","Rétablir"],
 "Importar modelo":["Import model","Importar modelo","Importer un modèle"],"Tutorial":["Tutorial","Tutorial","Tutoriel"],"Gerador de mapas":["Map generator","Generador de mapas","Générateur de cartes"],
 "Configurações":["Settings","Configuración","Paramètres"],"Salvar projeto":["Save project","Guardar proyecto","Enregistrer le projet"],"Copiar projeto":["Copy project","Copiar proyecto","Copier le projet"],"Copiar Projeto":["Copy project","Copiar proyecto","Copier le projet"],
@@ -1477,5 +1519,32 @@ window.pbsSetLang=setLang;
 try{console.log('%cPBS Map Studio · criado por pbsmapstudioweb','color:#ff2bb8;font-weight:bold;font-size:14px')}catch(e){}
 })();
 
+</script>
+<script>/* PBS 16.12: visualizador 3D único (tela cheia virtual) */
+(function(){
+var vfs=null,ph=null,vp=null;
+var nd=Object.getOwnPropertyDescriptor(Document.prototype,'fullscreenElement');
+Object.defineProperty(document,'fullscreenElement',{configurable:true,get:function(){return vfs||(nd&&nd.get.call(document))||null}});
+var realReq=Element.prototype.requestFullscreen,realExit=Document.prototype.exitFullscreen;
+function fire(){try{document.dispatchEvent(new Event('fullscreenchange'));window.dispatchEvent(new Event('resize'))}catch(e){}}
+function enterV(el){if(vfs===el)return;vp=el;ph=document.createComment('pbs-vp');el.parentNode.insertBefore(ph,el);document.body.appendChild(el);vfs=el;el.classList.add('pbsvfs');document.body.classList.add('pbsVfs');fire();setTimeout(fire,150)}
+function leaveV(){if(!vfs)return;var el=vfs;el.classList.remove('pbsvfs');document.body.classList.remove('pbsVfs');vfs=null;if(ph&&ph.parentNode){ph.parentNode.insertBefore(el,ph);ph.remove()}ph=null;fire();setTimeout(fire,150)}
+Element.prototype.requestFullscreen=function(o){var el=this;if(!(el.classList&&el.classList.contains('viewport')))return realReq?realReq.call(el,o):Promise.reject(new Error('no fs'));enterV(el);try{if(realReq&&!document.webkitFullscreenElement&&!(nd&&nd.get.call(document)))realReq.call(el,o).catch(function(){})}catch(e){}return Promise.resolve()};
+Document.prototype.exitFullscreen=function(){try{if(nd&&nd.get.call(document)&&realExit)return realExit.call(document).catch(function(){})}catch(e){}return Promise.resolve()};
+document.exitFullscreen=Document.prototype.exitFullscreen;
+window.pbsLeaveViewer=leaveV;
+function boot(){
+ var home=document.getElementById('projectHome'),viewport=document.querySelector('.viewport');if(!home||!viewport)return;
+ new MutationObserver(function(){if(home.hidden){if(document.body.classList.contains('ineditor'))enterV(viewport)}else leaveV()}).observe(home,{attributes:true,attributeFilter:['hidden']});
+ new MutationObserver(function(){if(document.body.classList.contains('ineditor')&&home.hidden&&!vfs)enterV(viewport);if(!document.body.classList.contains('ineditor')&&vfs)leaveV()}).observe(document.body,{attributes:true,attributeFilter:['class']});
+ var ex=document.getElementById('exit3D');if(ex){ex.textContent='⌂ Início';ex.title='Voltar à tela inicial';ex.addEventListener('click',function(e){e.stopImmediatePropagation();e.preventDefault();var r=document.getElementById('returnHomeBtn');if(r)r.click()},true)}
+ var card=document.getElementById('pbsToolsCard');if(card){
+  var add=function(h){card.insertAdjacentHTML('beforeend',h)};
+  add('<div class="pbsGrp">Projeto / visualização</div><div class="pbsBtns" id="pbsViewerGrp"><button data-vclick="mapGeneratorBtn">🚌 Gerador de mapas</button><button data-vclick="resetView">⌖ Centralizar câmera</button><button data-vclick="wireBtn">Wireframe</button><button data-vclick="exportBtn">Exportar cena</button></div><div class="pbsGrp">Estatísticas</div><div class="pbsStatsLine" id="pbsStatsCopy" data-i18n-skip></div>');
+  card.querySelectorAll('[data-vclick]').forEach(function(b){b.addEventListener('click',function(){var t=document.getElementById(b.getAttribute('data-vclick'));if(t)t.click()})});
+  setInterval(function(){var a=document.getElementById('pbsStats'),c=document.getElementById('pbsStatsCopy');if(a&&c&&card.classList.contains('open'))c.textContent=a.textContent},800)}
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+})();
 </script>
 </body></html>
