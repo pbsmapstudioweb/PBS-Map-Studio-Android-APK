@@ -82,6 +82,17 @@ jobs:
               convert app-icon.png -resize ${s}x${s} $R/mipmap-$d/$n.png
             done
           done
+      - name: Chave fixa de assinatura
+        env:
+          PBS_KEYSTORE_B64: ${{ secrets.PBS_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$PBS_KEYSTORE_B64" ]; then
+            mkdir -p ~/.android
+            echo "$PBS_KEYSTORE_B64" | base64 -d > ~/.android/debug.keystore
+            echo "Chave fixa aplicada."
+          else
+            echo "Sem chave fixa (secret PBS_KEYSTORE_B64 ausente)."
+          fi
       - name: Compilar APK
         working-directory: android
         run: ./gradlew assembleDebug --no-daemon
