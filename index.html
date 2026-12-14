@@ -345,7 +345,7 @@ body.pbsVfs #pbsSelCard{top:44px!important}
       </div>
       <div class="nfoot">
         <div class="ntip"><b>ⓘ Dica do Dia</b><p id="nTip">Use a ferramenta Selecionar para escolher objetos no seu mapa.</p><i>💡</i></div>
-        <div class="nabout"><b>Sobre o PBS Map Studio</b><p><strong>PBS Map Studio</strong> <em id="pbsVerAbout">V0.26.2-4 - Development Test</em></p><small>Feito com ♥ para a comunidade do Proton Bus! · Criado por pbsmapstudioweb</small><span class="nbons">Bons mapas!</span></div>
+        <div class="nabout"><b>Sobre o PBS Map Studio</b><p><strong>PBS Map Studio</strong> <em id="pbsVerAbout">V0.26.2-5 - Development Test</em></p><small>Feito com ♥ para a comunidade do Proton Bus! · Criado por pbsmapstudioweb</small><span class="nbons">Bons mapas!</span></div>
       </div>
     </main>
   </div>
@@ -353,7 +353,7 @@ body.pbsVfs #pbsSelCard{top:44px!important}
 <div id="editorRail" class="editorrail" aria-label="Ferramentas do editor">
   <button data-rail="select" title="Selecionar">↖</button><button data-rail="move" title="Mover">✥</button><button data-rail="rotate" title="Rotacionar">⟳</button><button data-rail="scale" title="Escala">⤢</button><button data-rail="face" title="Selecionar face">▱</button><button data-pbsrail="box" title="Seleção em caixa">▭</button><button data-pbsrail="lasso" title="Seleção em laço">➰</button><button data-pbsrail="tools" title="Biblioteca de funções">☰</button><span class="railsep"></span><button data-rail="objects" title="Objetos">▣</button><button data-rail="texture" title="Textura">▧</button><button data-rail="layers" title="Camadas">☷</button><button data-rail="settings" title="Configurações">⚙</button><button data-rail="tutorial" title="Tutorial">?</button><span class="railsep"></span>
 </div>
-<input id="filePicker" class="fileinput" type="file" accept=".obj,.mtl,.3ds,.zip" multiple>
+<input id="filePicker" class="fileinput" type="file" accept=".obj,.mtl,.3ds,.zip,.prisma" multiple>
 <div class="modal" id="settingsModal"><div class="modalbox"><button class="close" id="closeSettings">✕</button><h2 style="color:#f07bd7">Configurações</h2><div class="field"><label>Tamanho do texto</label><select id="textSize"><option value="13px">Pequeno</option><option value="14px" selected>Médio</option><option value="17px">Grande</option></select></div><div class="field"><label>Precisão de profundidade máxima (recarregue a página; mais pesado)</label><select id="pbsLogDepth"><option value="0">Normal (recomendado)</option><option value="1">Máxima (log depth)</option></select></div><div class="field"><label>Eixo vertical ao importar .3DS</label><select id="pbs3dsAxis"><option value="zup">Z para cima (padrão 3DS / Proton Bus)</option><option value="yup">Y para cima (sem converter)</option></select></div><div class="field"><label>Tamanho da interface</label><select id="uiScale"><option value="0.9">Compacta</option><option value="1" selected>Normal</option><option value="1.1">Grande</option></select></div><div class="toggleline"><span>Modo claro</span><input type="checkbox" id="lightMode"></div><div class="toggleline"><span>Tela cheia ao entrar no 3D</span><input type="checkbox" id="autoFullscreen"></div><p class="subtle">Tela cheia automática pode depender da permissão do navegador; em celulares, toque no viewport para ativá-la.</p><div class="sectiontitle">Música ambiente</div><div class="toolset"><button id="musicToggle" class="primary">♫ Ligar música</button><label style="display:flex;align-items:center;gap:8px;flex:1;min-width:150px">Volume <input id="musicVolume" type="range" min="0" max="0.35" step="0.01" value="0.12" style="flex:1"></label></div><p class="subtle">Trilha eletrônica ambiente original, sintetizada no navegador. A reprodução só começa após seu toque.</p><button id="settingsTutorialBtn" class="primary">Abrir tutorial</button></div></div><div class="modal" id="tutorial"><div class="modalbox"><button class="close" id="closeTutorial">✕</button><h2 style="color:#f07bd7">Tutorial rápido</h2><ol><li>Toque em <b>Importar modelo</b> e escolha OBJ/MTL ou 3DS.</li><li>Selecione objetos na cena; use SHIFT para multiseleção.</li><li>Use Mover, Girar e Escalar ou edite os valores à direita.</li><li>Ative a colisão nas propriedades do objeto.</li><li>Ative seleção por face para pintar uma face individual; escolha cor e tamanho e desenhe.</li><li>Salve o projeto e exporte a cena JSON para continuar trabalhando.</li></ol><p class="subtle">Dica: modelos OBJ podem precisar de seu MTL e imagens de textura junto. Importe todos os arquivos relacionados de uma vez.</p></div></div>
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#ff2bb8">
 <script>if('serviceWorker' in navigator&&/^https?:/.test(location.protocol)){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}</script>
@@ -629,10 +629,17 @@ async function pbsExpandAssetFiles(files){
 // PBSZIP-END
 
 document.getElementById('mapAssetPicker').onchange=async e=>{const expanded=await pbsExpandAssetFiles([...(e.target.files||[])]);mapAssetFiles=expanded.files;map3dsSummary=[];mapTextureLinks=[];const textures=mapAssetFiles.filter(f=>imageExt.test(f.name)),models=mapAssetFiles.filter(f=>modelExt.test(f.name));for(const f of models){try{const loader=new TDSLoader(),obj=loader.parse(await f.arrayBuffer());const summary=summarize3DS(f,obj,textures);map3dsSummary.push(summary);mapTextureLinks.push(...summary.textureLinks)}catch(err){map3dsSummary.push({file:f.name,meshNames:[],materials:[],textureLinks:[],parseError:String(err?.message||err)})}}mapTxtInfo=[];for(const f of mapAssetFiles.filter(x=>/\.txt$/i.test(x.name))){const dec=pbsTxtDecode(new Uint8Array(await f.arrayBuffer()));mapTxtInfo.push({file:f,text:dec.text,override:'auto',dest:pbsTxtResolve(f.pbsPath||f.name,f.name,dec.text)})}mapExpandNote=expanded.note;renderGeneratorAssetResults()};
-function downloadBlob(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500)}
+function downloadBlob(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),20000)}
 // Minimal ZIP writer (STORE, UTF-8 filenames) for a portable project package.
-const zipCRC32=(bytes)=>{let c=0xffffffff;for(let i=0;i<bytes.length;i++){c^=bytes[i];for(let j=0;j<8;j++)c=(c>>>1)^((c&1)?0xedb88320:0)}return (c^0xffffffff)>>>0};
-function zipStore(entries){const enc=new TextEncoder(),parts=[],central=[];let offset=0;const u16=(v)=>new Uint8Array([v&255,(v>>>8)&255]),u32=(v)=>new Uint8Array([v&255,(v>>>8)&255,(v>>>16)&255,(v>>>24)&255]),concat=(arr)=>{let total=arr.reduce((a,b)=>a+b.length,0),out=new Uint8Array(total),at=0;arr.forEach(b=>{out.set(b,at);at+=b.length});return out};for(const entry of entries){const name=enc.encode(entry.name),data=entry.data instanceof Uint8Array?entry.data:new Uint8Array(entry.data),crc=zipCRC32(data),local=concat([u32(0x04034b50),u16(20),u16(0x0800),u16(0),u16(0),u16(0),u32(crc),u32(data.length),u32(data.length),u16(name.length),u16(0),name,data]);parts.push(local);central.push(concat([u32(0x02014b50),u16(20),u16(20),u16(0x0800),u16(0),u16(0),u16(0),u32(crc),u32(data.length),u32(data.length),u16(name.length),u16(0),u16(0),u16(0),u16(0),u32(0),u32(offset),name]));offset+=local.length}const cdir=concat(central),end=concat([u32(0x06054b50),u16(0),u16(0),u16(entries.length),u16(entries.length),u32(cdir.length),u32(offset),u16(0)]);return new Blob([...parts,cdir,end],{type:'application/zip'})}
+const zipCRCTab=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=(c&1)?(0xedb88320^(c>>>1)):(c>>>1);t[n]=c>>>0}return t})();
+const zipCRC32Upd=(c,bytes)=>{const t=zipCRCTab;for(let i=0;i<bytes.length;i++)c=t[(c^bytes[i])&255]^(c>>>8);return c>>>0};
+const zipCRC32=(bytes)=>(zipCRC32Upd(0xffffffff,bytes)^0xffffffff)>>>0;
+function zipStore(entries){const enc=new TextEncoder(),parts=[],central=[];let offset=0;const u16=(v)=>new Uint8Array([v&255,(v>>>8)&255]),u32=(v)=>new Uint8Array([v&255,(v>>>8)&255,(v>>>16)&255,(v>>>24)&255]),concat=(arr)=>{let total=arr.reduce((a,b)=>a+b.length,0),out=new Uint8Array(total),at=0;arr.forEach(b=>{out.set(b,at);at+=b.length});return out};
+for(const entry of entries){const name=enc.encode(entry.name);let data,size,crc;
+ if(entry.blob){data=entry.blob;size=entry.size;crc=entry.crc}else{data=entry.data instanceof Uint8Array?entry.data:new Uint8Array(entry.data);size=data.length;crc=zipCRC32(data)}
+ const hdr=concat([u32(0x04034b50),u16(20),u16(0x0800),u16(0),u16(0),u16(0),u32(crc),u32(size),u32(size),u16(name.length),u16(0),name]);
+ parts.push(hdr,data);central.push(concat([u32(0x02014b50),u16(20),u16(20),u16(0x0800),u16(0),u16(0),u16(0),u32(crc),u32(size),u32(size),u16(name.length),u16(0),u16(0),u16(0),u16(0),u32(0),u32(offset),name]));offset+=hdr.length+size}
+const cdir=concat(central),end=concat([u32(0x06054b50),u16(0),u16(0),u16(entries.length),u16(entries.length),u32(cdir.length),u32(offset),u16(0)]);return new Blob([...parts,cdir,end],{type:'application/zip'})}
 const fileBytes=async f=>new Uint8Array(await f.arrayBuffer());
 document.getElementById('mapGenExport').onclick=async()=>{
  const out=document.getElementById('mapGenResult');
@@ -676,6 +683,181 @@ if(obj.isMesh&&!obj.children.some(ch=>ch.isMesh)){obj.geometry=obj.geometry.clon
 const parent=obj.parent;const delta=c.clone().sub(wp);if(parent&&parent!==scene){parent.worldToLocal(c);const nw=parent.worldToLocal(wp.clone().add(delta));obj.position.copy(nw)}else obj.position.add(delta);obj.userData.pbsPivotCentered=true;obj.updateMatrixWorld(true)}catch(e){console.warn('pbsCenterPivot',e)}}
 function addItem(obj,name){pushHistory();obj.name=name||obj.name||'Objeto';obj.userData.pbsProjectObject=true;obj.traverse(n=>{if(n.isMesh){n.castShadow=true;n.receiveShadow=true;if(!n.material)n.material=new THREE.MeshStandardMaterial({color:'#aeb1b9'});}});enableMaterialTransparency(obj);scene.add(obj);pbsCenterPivot(obj);items.push(obj);refreshList();select(obj)}
 function addImportedParts(obj,name){obj.name=name||obj.name||'Importado';obj.updateMatrixWorld(true);const parts=obj.children.filter(ch=>ch.isMesh||ch.children?.some(n=>n.isMesh));if(parts.length>1){pushHistory();scene.add(obj);const split=[];for(const part of [...parts]){scene.attach(part);part.name=part.name&&part.name!=='Object3D' ? part.name : `${obj.name} · parte ${split.length+1}`;part.userData.pbsProjectObject=true;part.traverse(n=>{if(n.isMesh){n.castShadow=true;n.receiveShadow=true;if(!n.material)n.material=new THREE.MeshStandardMaterial({color:'#aeb1b9'})}});enableMaterialTransparency(part);pbsCenterPivot(part);items.push(part);split.push(part)}scene.remove(obj);refreshList();select(split[0]);return split}obj.userData.pbsImported=true;addItem(obj,name);return [obj]}function snapshotState(){try{return {list:[...items],states:items.map(o=>({ref:o,position:o.position.toArray(),rotation:[o.rotation.x,o.rotation.y,o.rotation.z],scale:o.scale.toArray(),collision:!!o.userData.collision,hidden:!!o.userData.hidden,meshes:(()=>{const a=[];o.traverse(n=>{if(n.isMesh){const mats=Array.isArray(n.material)?n.material:[n.material];a.push({mesh:n,wasArray:Array.isArray(n.material),materials:mats.map(m=>m?.clone?.()||m)})}});return a})()})),selected,multi:[...multiSelection]}}catch(e){return {list:[...items],states:[],selected:null,multi:[]}}}
+// ===== PBS V0.26.2-5: importador .prisma (Prisma 3D) =====
+// Formato: ZIP (1º byte pode vir adulterado) com MessagePack. project.proj = cena/materiais; content/<id>.pobject = objetos + malhas; res/ = texturas.
+function pbsMpDec(b,dv,st){
+  const t=b[st.o++];
+  if(t<=0x7f)return t;if(t>=0xe0)return t-256;
+  const rd=n=>{let v=0;for(let i=0;i<n;i++)v=v*256+b[st.o+i];st.o+=n;return v};
+  const str=n=>{const s=new TextDecoder().decode(b.subarray(st.o,st.o+n));st.o+=n;return s};
+  const arr=n=>{const a=new Array(n);for(let i=0;i<n;i++)a[i]=pbsMpDec(b,dv,st);return a};
+  const map=n=>{const m={};for(let i=0;i<n;i++){const k=pbsMpDec(b,dv,st);m[k]=pbsMpDec(b,dv,st)}return m};
+  if(t<=0x8f)return map(t&15);if(t<=0x9f)return arr(t&15);if(t<=0xbf)return str(t&31);
+  switch(t){
+    case 0xc0:return null;case 0xc2:return false;case 0xc3:return true;
+    case 0xc4:case 0xc5:case 0xc6:{const n=rd(t===0xc4?1:t===0xc5?2:4);const r=b.subarray(st.o,st.o+n);st.o+=n;return r}
+    case 0xca:{const v=dv.getFloat32(st.o);st.o+=4;return v}
+    case 0xcb:{const v=dv.getFloat64(st.o);st.o+=8;return v}
+    case 0xcc:return rd(1);case 0xcd:return rd(2);case 0xce:return rd(4);case 0xcf:return rd(8);
+    case 0xd0:{const v=dv.getInt8(st.o);st.o+=1;return v}
+    case 0xd1:{const v=dv.getInt16(st.o);st.o+=2;return v}
+    case 0xd2:{const v=dv.getInt32(st.o);st.o+=4;return v}
+    case 0xd3:{const v=Number(dv.getBigInt64(st.o));st.o+=8;return v}
+    case 0xd9:return str(rd(1));case 0xda:return str(rd(2));case 0xdb:return str(rd(4));
+    case 0xdc:return arr(rd(2));case 0xdd:return arr(rd(4));
+    case 0xde:return map(rd(2));case 0xdf:return map(rd(4));
+  }
+  throw new Error('MessagePack inválido (0x'+t.toString(16)+')');
+}
+function pbsMpRead(u8){ // pula o cabeçalho de 4 bytes (14 d3 82 1b) quando existir
+  const o=(u8[0]===0x14&&u8[1]===0xd3&&u8[2]===0x82&&u8[3]===0x1b)?4:0;
+  return pbsMpDec(u8,new DataView(u8.buffer,u8.byteOffset,u8.byteLength),{o});
+}
+// Leitor de ZIP preguiçoso: lista tudo, só descomprime quando pedido (poupa memória no celular).
+function pbsPrismaZip(buf){
+  const u8=new Uint8Array(buf);
+  if(u8[0]!==0x50&&u8[1]===0x4B)u8[0]=0x50; // assinatura 'PK' adulterada pelo Prisma
+  const dv=new DataView(buf);let eocd=-1;
+  for(let i=u8.length-22;i>=Math.max(0,u8.length-65557);i--){if(dv.getUint32(i,true)===0x06054b50){eocd=i;break}}
+  if(eocd<0)throw new Error('arquivo .prisma inválido (não é um pacote ZIP)');
+  const total=dv.getUint16(eocd+10,true);let p=dv.getUint32(eocd+16,true);const files=new Map(),dec=new TextDecoder();
+  for(let k=0;k<total;k++){
+    if(dv.getUint32(p,true)!==0x02014b50)throw new Error('pacote .prisma corrompido');
+    const method=dv.getUint16(p+10,true),csize=dv.getUint32(p+20,true),nl=dv.getUint16(p+28,true),el=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),lho=dv.getUint32(p+42,true);
+    const name=dec.decode(u8.subarray(p+46,p+46+nl));p+=46+nl+el+cl;
+    if(name.endsWith('/'))continue;
+    const start=lho+30+dv.getUint16(lho+26,true)+dv.getUint16(lho+28,true);
+    files.set(name,{get:async()=>{const raw=u8.subarray(start,start+csize);
+      if(method===0)return raw;
+      if(method!==8)throw new Error('compressão não suportada');
+      return new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer())}});
+  }
+  return files;
+}
+const pbsJ=s=>{try{return typeof s==='string'?JSON.parse(s):s}catch(e){return null}};
+// Converte uma malha Prisma em arrays prontos (x espelhado: Unity é mão esquerda → three.js mão direita; ordem dos triângulos invertida).
+function pbsPrismaMesh(m){
+  const mat=m[1],size=m[2],cidx=m[4],uv=m[5],tri=m[7],P=m[8];
+  const slots=new Map();let o=0,t=0;
+  for(let f=0;f<size.length;f++){
+    const s=size[f],nt=s-2;let g=slots.get(mat[f]|0);if(!g){g={pos:[],uv:[]};slots.set(mat[f]|0,g)}
+    for(let k=0;k<nt;k++){
+      const a=tri[t],b=tri[t+1],c=tri[t+2];t+=3;
+      for(const l of [a,c,b]){const v=P[cidx[o+l]],u=uv[o+l]||[0,0];g.pos.push(-v[0],v[1],v[2]);g.uv.push(u[0],u[1])}
+    }
+    o+=s;
+  }
+  return slots; // Map slot -> {pos:[],uv:[]}
+}
+// Lê o pacote inteiro e devolve a descrição da cena (sem THREE).
+async function pbsPrismaParse(buf,onProg){
+  const files=pbsPrismaZip(buf);
+  const find=suf=>{for(const [k,v] of files)if(k.endsWith(suf))return v;return null};
+  const projE=find('project.proj');if(!projE)throw new Error('project.proj não encontrado no .prisma');
+  const proj=pbsMpRead(await projE.get());
+  const rootsDef=proj[1]||[],matsDef=proj[2]||[];
+  const mats=new Map();
+  for(const m of matsDef){const pr={};for(const p of m[2]||[])pr[p[0]]=p[1];
+    const c=pbsJ(pr.color)||{r:1,g:1,b:1,a:1};
+    mats.set(m[0],{id:m[0],name:m[1],color:[c.r,c.g,c.b],alpha:+(pr.alpha??1),tex:pr.texture||null,cullOff:pr.cullMode==='Off'})}
+  const byId=new Map(),rootsOut=[];
+  let n=0;
+  for(const rd of rootsDef){
+    const e=find('content/'+rd[0]+'.pobject');n++;if(onProg&&n%8===0)onProg(n/rootsDef.length);
+    let objs=null,meshes=new Map();
+    if(e){const d=pbsMpRead(await e.get());objs=d[1]||[];for(const m of d[2]||[])meshes.set(m[0],m)}
+    else objs=[rd];
+    const nodes=new Map(),list=[];
+    for(const ob of objs){
+      const comp={};for(const c of ob[2]||[]){const pr={};for(const p of c[1]||[])pr[p[0]]=p[1];comp[c[0]]=pr}
+      const T=comp.PTransform||{},V=s=>{const j=pbsJ(s);return j?[j.x||0,j.y||0,j.z||0]:null};
+      const R=comp.PMeshRenderer;let mesh=null,prim=null;
+      if(R){
+        const pm=R.pMesh?pbsJ(R.pMesh):null;const ids=(pbsJ(R.materials)||{}).ids||[];
+        if(pm&&pm.id&&meshes.has(pm.id))mesh={slots:pbsPrismaMesh(meshes.get(pm.id)),ids};
+        else for(const k in comp)if(k.startsWith('Primitives.')){const sg=pbsJ(comp[k].Segments)||{};prim={kind:k.slice(11),seg:[sg.x||1,sg.y||1,sg.z||1],ids}}
+      }
+      const nd={id:ob[0],name:ob[1],parent:ob[3]||null,pos:V(T.localPosition)||[0,0,0],eul:V(T.localEulerAnglesHint)||[0,0,0],scl:V(T.localScale)||[1,1,1],visible:ob[4]!==false,mesh,prim,children:[]};
+      nodes.set(nd.id,nd);list.push(nd);
+    }
+    let root=null;
+    for(const nd of list){const p=nd.parent&&nodes.get(nd.parent);if(p)p.children.push(nd);else if(!root||nd.id===rd[0])root=root&&root.id===rd[0]?root:nd}
+    if(root)rootsOut.push(root);
+  }
+  return {name:proj&&proj[0]?'':'',roots:rootsOut,mats,files};
+}
+
+function pbsImgDims(u8){ // lê largura/altura do cabeçalho PNG/JPEG sem decodificar
+  if(u8[0]===0x89&&u8[1]===0x50&&u8.length>24)return [((u8[16]<<24)|(u8[17]<<16)|(u8[18]<<8)|u8[19])>>>0,((u8[20]<<24)|(u8[21]<<16)|(u8[22]<<8)|u8[23])>>>0];
+  if(u8[0]===0xFF&&u8[1]===0xD8){let i=2;while(i+9<u8.length){if(u8[i]!==0xFF){i++;continue}const m=u8[i+1];if(m>=0xC0&&m<=0xCF&&m!==0xC4&&m!==0xC8&&m!==0xCC)return [(u8[i+7]<<8)|u8[i+8],(u8[i+5]<<8)|u8[i+6]];i+=2+((u8[i+2]<<8)|u8[i+3])}}
+  return null;
+}
+async function pbsLoadPrisma(file,onProg){
+  const data=await pbsPrismaParse(await file.arrayBuffer(),p=>onProg&&onProg(p*0.6));
+  const texCache=new Map(),matCache=new Map();let texCount=0;
+  const used=new Set();(function w(n){const ids=(n.mesh||n.prim||{}).ids||[];ids.forEach(i=>used.add(i));n.children.forEach(w)}).call(null,{children:data.roots,mesh:null});
+  const nTex=new Set([...used].map(i=>data.mats.get(i)?.tex).filter(Boolean)).size;
+  const maxSide=nTex>16?512:1024; // celular: texturas grandes são reduzidas para poupar memória
+  async function getTex(path){
+    if(texCache.has(path))return texCache.get(path);
+    let tex=null;const key=path.replace(/^\.\//,'');
+    for(const [k,v] of data.files)if(k.endsWith(key)){
+      try{const u8=await v.get();const dm=pbsImgDims(u8)||[maxSide,maxSide];const sc=Math.min(1,maxSide/Math.max(dm[0],dm[1]));
+        const w=Math.max(1,Math.round(dm[0]*sc)),h=Math.max(1,Math.round(dm[1]*sc));
+        const bmp=await createImageBitmap(new Blob([u8],{type:/\.png$/i.test(k)?'image/png':'image/jpeg'}),{resizeWidth:w,resizeHeight:h,resizeQuality:'medium'});
+        const cv=document.createElement('canvas');cv.width=w;cv.height=h;cv.getContext('2d').drawImage(bmp,0,0);bmp.close&&bmp.close();
+        tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.name=baseName(k);texCount++;
+      }catch(err){console.warn('PBS prisma textura falhou',k,err)}
+      break;
+    }
+    texCache.set(path,tex);return tex;
+  }
+  async function getMat(id){
+    if(matCache.has(id))return matCache.get(id);
+    const d=data.mats.get(id);
+    const m=new THREE.MeshStandardMaterial({color:d?new THREE.Color().setRGB(d.color[0],d.color[1],d.color[2],THREE.SRGBColorSpace):new THREE.Color('#cfd2d8'),roughness:1,metalness:0,side:(!d||d.cullOff)?THREE.DoubleSide:THREE.FrontSide});
+    m.name=d?(d.tex?baseName(d.tex):d.name):'default';
+    if(d&&d.tex){const t=await getTex(d.tex);if(t){m.map=t;m.color.set(0xffffff).multiply(new THREE.Color().setRGB(d.color[0],d.color[1],d.color[2],THREE.SRGBColorSpace))}}
+    if(d&&d.alpha<1){m.transparent=true;m.opacity=d.alpha}
+    matCache.set(id,m);return m;
+  }
+  async function prim(p){
+    const s=p.seg;let g;
+    if(p.kind==='PrimitiveBox')g=new THREE.BoxGeometry(1,1,1,Math.max(1,s[0]|0),Math.max(1,s[1]|0),Math.max(1,s[2]|0));
+    else if(p.kind==='PrimitiveCylinder')g=new THREE.CylinderGeometry(.5,.5,1,Math.max(3,s[0]|0),Math.max(1,s[1]|0),false);
+    else if(p.kind==='PrimitivePlane'){g=new THREE.PlaneGeometry(1,1,Math.max(1,s[0]|0),Math.max(1,s[1]|0));g.rotateX(-Math.PI/2)}
+    else g=new THREE.BoxGeometry(1,1,1);
+    return new THREE.Mesh(g,await getMat(p.ids[0]||'default'));
+  }
+  async function build(nd){
+    const g=new THREE.Group();g.name=nd.name||'Objeto';
+    g.position.set(-nd.pos[0],nd.pos[1],nd.pos[2]);
+    const D=Math.PI/180;g.rotation.set(nd.eul[0]*D,-nd.eul[1]*D,-nd.eul[2]*D,'YXZ'); // Unity (mão esquerda, ordem ZXY) → three.js
+    g.scale.set(nd.scl[0],nd.scl[1],nd.scl[2]);g.visible=nd.visible;
+    let mesh=null;
+    if(nd.mesh){
+      const geo=new THREE.BufferGeometry(),pos=[],uv=[],mats=[],ids=nd.mesh.ids;let start=0;
+      for(const [slot,gr] of [...nd.mesh.slots].sort((a,b)=>a[0]-b[0])){
+        pos.push(...gr.pos);uv.push(...gr.uv);const cnt=gr.pos.length/3;
+        geo.addGroup(start,cnt,mats.length);start+=cnt;mats.push(await getMat(ids[slot]||ids[0]||'default'));
+      }
+      geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));geo.computeVertexNormals();
+      mesh=new THREE.Mesh(geo,mats.length===1?mats[0]:mats);if(mats.length===1)geo.clearGroups();
+    }else if(nd.prim)mesh=await prim(nd.prim);
+    if(mesh){mesh.name=g.name;g.add(mesh)}
+    for(const c of nd.children)g.add(await build(c));
+    return g;
+  }
+  const out=new THREE.Group();let i=0;
+  for(const r of data.roots){
+    const g=await build(r);out.add(g);i++;if(onProg)onProg(0.6+0.4*i/data.roots.length);
+    // addImportedParts exige meshes como filhos diretos da raiz: achata a hierarquia (mantendo a posição no mundo)
+    g.updateMatrixWorld(true);const deep=[];g.traverse(n=>{if(n.isMesh&&n.parent!==g)deep.push(n)});deep.forEach(n=>g.attach(n));[...g.children].forEach(c=>{if(!c.isMesh&&!c.children.length)g.remove(c)});
+  }
+  out.userData.pbsPrismaInfo={objetos:data.roots.length,texturas:texCount};
+  return out;
+}
+
 function pushHistory(){undoStack.push(snapshotState());if(undoStack.length>40)undoStack.shift();redoStack=[];updateHistoryButtons()}
 // 15-12-7 TESTE: malha com material em array SEM geometry.groups não é desenhada pelo Three.js. Projetos salvos após um
 // 'desfazer' antigo ficaram assim; aqui eles são reparados ao abrir.
@@ -725,7 +907,7 @@ obj.traverse(n=>{if(!n.isMesh)return;(Array.isArray(n.material)?n.material:[n.ma
 if(pbs3dsAxisMode()==='zup'){obj.rotation.x=-Math.PI/2;obj.updateMatrixWorld(true);obj.traverse(n=>{if(n.isMesh){n.geometry=n.geometry.clone();n.geometry.applyMatrix4(n.matrixWorld)}});obj.traverse(n=>{n.position.set(0,0,0);n.rotation.set(0,0,0);n.scale.set(1,1,1);n.quaternion.identity()});obj.updateMatrixWorld(true);obj.traverse(n=>{if(n.isMesh&&n.geometry){n.geometry.computeBoundingBox();n.geometry.computeBoundingSphere()}})}
 return obj}
 
-document.getElementById('importBtn').onclick=()=>document.getElementById('filePicker').click();document.getElementById('filePicker').addEventListener('change',async e=>{const picker=e.currentTarget,rawFiles=Array.from(picker.files||[]);if(!rawFiles.length)return;let imported=0;const exp3=await pbsExpandAssetFiles(rawFiles);const files=exp3.files;const texLookup=await pbsBuildTextureLookup(files.filter(f=>imageExt.test(f.name)));const texReport={used:new Set(),missing:new Set()};let loaded3ds=0;const mtlByName=new Map(files.map(f=>[f.name.toLowerCase(),f]));for(const f of files){const ext=(f.name.split('.').pop()||'').toLowerCase();try{if(ext==='obj'){const objText=await f.text();if(!objText.trim())throw new Error('O arquivo OBJ está vazio.');let obj;const mtlName=f.name.replace(/\.obj$/i,'.mtl').toLowerCase(),mtl=mtlByName.get(mtlName);if(mtl){const loader=new MTLLoader();const materials=loader.parse(await mtl.text());materials.preload();obj=new OBJLoader().setMaterials(materials).parse(objText)}else obj=new OBJLoader().parse(objText);if(!obj||!obj.children?.length)throw new Error('Nenhuma geometria foi encontrada no OBJ.');addImportedParts(obj,f.name);imported++}else if(ext==='3ds'){const obj=await pbsLoad3dsWithTextures(f,texLookup,texReport);addImportedParts(obj,f.name);imported++;loaded3ds++}else if(ext==='mtl'){/* MTL usado junto com OBJ */}}catch(err){console.error('PBS OBJ/3DS import error:',f.name,err);alert('Falha ao importar '+f.name+'\n\n'+(err?.message||String(err)))}}if(!imported&&rawFiles.some(f=>/\.zip$/i.test(f.name)))alert('Nenhum arquivo .3DS foi encontrado dentro do ZIP.'+(exp3.note?'\n'+exp3.note:''));if(imported){let msg=imported+' modelo(s) importado(s) com sucesso.';if(loaded3ds){msg+='\nTexturas aplicadas: '+texReport.used.size+(texLookup.map.size?'':' (nenhuma imagem enviada junto — selecione o .3DS e as texturas juntos, ou use o ZIP do mod)');if(texReport.missing.size)msg+='\n⚠ Texturas não encontradas ('+texReport.missing.size+'): '+[...texReport.missing].slice(0,8).join(', ')+(texReport.missing.size>8?' …':'')+'\nO objeto foi importado com cor cinza nessas partes.'}if(exp3.note)msg+='\n'+exp3.note;alert(msg)}setTimeout(()=>texLookup.made.forEach(u=>URL.revokeObjectURL(u)),60000);picker.value=''});
+document.getElementById('importBtn').onclick=()=>document.getElementById('filePicker').click();document.getElementById('filePicker').addEventListener('change',async e=>{const picker=e.currentTarget,rawFiles=Array.from(picker.files||[]);if(!rawFiles.length)return;let imported=0,prismaInfo=null;const exp3=await pbsExpandAssetFiles(rawFiles);const files=exp3.files;const texLookup=await pbsBuildTextureLookup(files.filter(f=>imageExt.test(f.name)));const texReport={used:new Set(),missing:new Set()};let loaded3ds=0;const mtlByName=new Map(files.map(f=>[f.name.toLowerCase(),f]));for(const f of files){const ext=(f.name.split('.').pop()||'').toLowerCase();try{if(ext==='obj'){const objText=await f.text();if(!objText.trim())throw new Error('O arquivo OBJ está vazio.');let obj;const mtlName=f.name.replace(/\.obj$/i,'.mtl').toLowerCase(),mtl=mtlByName.get(mtlName);if(mtl){const loader=new MTLLoader();const materials=loader.parse(await mtl.text());materials.preload();obj=new OBJLoader().setMaterials(materials).parse(objText)}else obj=new OBJLoader().parse(objText);if(!obj||!obj.children?.length)throw new Error('Nenhuma geometria foi encontrada no OBJ.');addImportedParts(obj,f.name);imported++}else if(ext==='3ds'){const obj=await pbsLoad3dsWithTextures(f,texLookup,texReport);addImportedParts(obj,f.name);imported++;loaded3ds++}else if(ext==='prisma'){const st=document.createElement('div');st.style.cssText='position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:9999;background:#111;color:#ff4fa3;border:1px solid #ff4fa3;border-radius:10px;padding:8px 14px;font:600 13px system-ui';document.body.appendChild(st);try{const obj=await pbsLoadPrisma(f,p=>{st.textContent='Importando .prisma… '+Math.round(p*100)+'%'});const info=obj.userData.pbsPrismaInfo||{};if(!obj.children.length)throw new Error('Nenhum objeto com malha foi encontrado no .prisma.');addImportedParts(obj,f.name.replace(/\.prisma$/i,''));imported++;prismaInfo=info}finally{st.remove()}}else if(ext==='mtl'){/* MTL usado junto com OBJ */}}catch(err){console.error('PBS OBJ/3DS import error:',f.name,err);alert('Falha ao importar '+f.name+'\n\n'+(err?.message||String(err)))}}if(!imported&&rawFiles.some(f=>/\.zip$/i.test(f.name)))alert('Nenhum arquivo .3DS foi encontrado dentro do ZIP.'+(exp3.note?'\n'+exp3.note:''));if(imported){let msg=imported+' modelo(s) importado(s) com sucesso.';if(loaded3ds){msg+='\nTexturas aplicadas: '+texReport.used.size+(texLookup.map.size?'':' (nenhuma imagem enviada junto — selecione o .3DS e as texturas juntos, ou use o ZIP do mod)');if(texReport.missing.size)msg+='\n⚠ Texturas não encontradas ('+texReport.missing.size+'): '+[...texReport.missing].slice(0,8).join(', ')+(texReport.missing.size>8?' …':'')+'\nO objeto foi importado com cor cinza nessas partes.'}if(prismaInfo)msg+='\nPrisma 3D: '+prismaInfo.objetos+' objeto(s), '+prismaInfo.texturas+' textura(s) (reduzidas p/ poupar memória).';if(exp3.note)msg+='\n'+exp3.note;alert(msg)}setTimeout(()=>texLookup.made.forEach(u=>URL.revokeObjectURL(u)),60000);picker.value=''});
 const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();// 0.26.15-11-5: clicking empty viewport clears selection and pink outline
 {const _pd=new Map();let _multi=false,_gz=false;
 renderer.domElement.addEventListener('pointerdown',e=>{_pd.set(e.pointerId,{x:e.clientX,y:e.clientY,t:performance.now()});if(_pd.size>1)_multi=true;if(transform.dragging)_gz=true});
@@ -785,7 +967,7 @@ function pbs3dsName(s){s=String(s==null?'':s).normalize('NFD').replace(/[\u0300-
 function pbs3dsChunk(id,parts){let len=6;for(const p of parts)len+=p.length;const out=new Uint8Array(len),dv=new DataView(out.buffer);dv.setUint16(0,id,true);dv.setUint32(2,len,true);let at=6;for(const p of parts){out.set(p,at);at+=p.length}return out}
 function pbs3dsU16(v){const b=new Uint8Array(2);new DataView(b.buffer).setUint16(0,v,true);return b}
 function pbs3dsU32(v){const b=new Uint8Array(4);new DataView(b.buffer).setUint32(0,v,true);return b}
-function pbs3dsF32(arr){const a=arr instanceof Float32Array?arr:Float32Array.from(Array.isArray(arr)?arr:[arr]),b=new Uint8Array(a.length*4),dv=new DataView(b.buffer);for(let i=0;i<a.length;i++)dv.setFloat32(i*4,a[i],true);return b}
+function pbs3dsF32(arr){const a=arr instanceof Float32Array?arr:Float32Array.from(Array.isArray(arr)?arr:[arr]);if(new Uint8Array(new Uint16Array([1]).buffer)[0]===1)return new Uint8Array(a.buffer.slice(a.byteOffset,a.byteOffset+a.byteLength));const b=new Uint8Array(a.length*4),dv=new DataView(b.buffer);for(let i=0;i<a.length;i++)dv.setFloat32(i*4,a[i],true);return b}
 function pbs3dsStr(s){const t=pbs3dsName(s),b=new Uint8Array(t.length+1);for(let i=0;i<t.length;i++)b[i]=t.charCodeAt(i)&127;return b}
 function pbs3dsBuild(model){
   const pct=(id,v)=>pbs3dsChunk(id,[pbs3dsChunk(0x0030,[pbs3dsU16(Math.round(Math.max(0,Math.min(100,v))))])]);
@@ -812,9 +994,67 @@ function pbs3dsBuild(model){
   return pbs3dsChunk(0x4D4D,[pbs3dsChunk(0x0002,[pbs3dsU32(3)]),pbs3dsChunk(0x3D3D,md)]);
 }
 // Coleta malhas visíveis (posição de mundo já aplicada), materiais e texturas.
-function pbs3dsCollect(roots){
-  const LIM=65535,materials=[],matIndex=new Map(),textures=[],texIndex=new Map(),objects=[],objNames=new Set(),matNames=new Set(),texNames=new Set();
-  const stats={meshes:0,triangles:0,splits:0,warnings:[]};
+// ===== V0.26.2-5: exportação 3DS leve (pouca memória, sem travar o celular) =====
+// Vetor numérico que cresce sem criar milhões de números JS soltos (era a maior causa de falta de memória).
+class PbsGrow{constructor(T,c){this.T=T;this.a=new T(c||1024);this.n=0}
+  _g(){const b=new this.T(this.a.length*2);b.set(this.a);this.a=b}
+  p1(x){if(this.n+1>this.a.length)this._g();this.a[this.n++]=x}
+  p2(x,y){if(this.n+2>this.a.length)this._g();const a=this.a,n=this.n;a[n]=x;a[n+1]=y;this.n=n+2}
+  p3(x,y,z){if(this.n+3>this.a.length)this._g();const a=this.a,n=this.n;a[n]=x;a[n+1]=y;a[n+2]=z;this.n=n+3}
+  out(){return this.a.slice(0,this.n)}}
+let pbsYieldAt=0;
+async function pbsYield(force){const t=performance.now();if(force||t-pbsYieldAt>40){await new Promise(r=>setTimeout(r,0));pbsYieldAt=performance.now()}}
+// Barrinha de progresso (deixa claro que o app não travou).
+function pbsExpProg(text,pct){let d=document.getElementById('pbsExpProg');
+  if(text===null){if(d)d.remove();return}
+  if(!d){d=document.createElement('div');d.id='pbsExpProg';d.setAttribute('data-i18n-skip','');d.style.cssText='position:fixed;left:50%;top:64px;transform:translateX(-50%);z-index:99998;background:#0b0b0d;color:#fff;border:1px solid #ff2bb8;border-radius:12px;padding:8px 14px;font:600 13px system-ui;min-width:220px;max-width:90vw;text-align:center;box-shadow:0 6px 24px #000a';d.innerHTML='<div class="t"></div><div style="height:5px;background:#333;border-radius:3px;margin-top:6px"><i style="display:block;height:5px;width:0;background:#ff2bb8;border-radius:3px"></i></div>';document.body.appendChild(d)}
+  d.querySelector('.t').textContent=text;if(pct!=null)d.querySelector('i').style.width=Math.max(0,Math.min(100,pct))+'%'}
+const PBS_EXPQ={pt:{t:'Qualidade das texturas',s:'Texturas menores usam menos memória e evitam travar. A geometria não muda.',o:['Leve · 512 px (celular fraco)','Padrão · 1024 px','Alta · 2048 px','Original (pode travar)'],c:'Cancelar'},
+ en:{t:'Texture quality',s:'Smaller textures use less memory and avoid crashes. Geometry is not changed.',o:['Light · 512 px (weak phone)','Standard · 1024 px','High · 2048 px','Original (may crash)'],c:'Cancel'},
+ es:{t:'Calidad de las texturas',s:'Texturas más pequeñas usan menos memoria y evitan bloqueos. La geometría no cambia.',o:['Ligera · 512 px (móvil débil)','Estándar · 1024 px','Alta · 2048 px','Original (puede fallar)'],c:'Cancelar'},
+ fr:{t:'Qualité des textures',s:'Des textures plus petites utilisent moins de mémoire et évitent les plantages. La géométrie ne change pas.',o:['Légère · 512 px (téléphone faible)','Standard · 1024 px','Haute · 2048 px','Originale (risque de plantage)'],c:'Annuler'}};
+const PBS_EXPQ_VAL=[512,1024,2048,0];
+function pbsExportQuality(){return new Promise(res=>{
+  let lg='pt';try{lg=localStorage.getItem('pbs_lang')||'';if(!PBS_EXPQ[lg]){const b=(document.getElementById('nLang')?.textContent||'').toLowerCase();lg=/en/.test(b)?'en':/es/.test(b)?'es':/fr/.test(b)?'fr':'pt'}}catch(e){lg='pt'}
+  const L=PBS_EXPQ[lg]||PBS_EXPQ.pt;let saved=1;try{const v=localStorage.getItem('pbs_exp_q');if(v!==null&&PBS_EXPQ_VAL.includes(+v))saved=PBS_EXPQ_VAL.indexOf(+v)}catch(e){}
+  const ov=document.createElement('div');ov.setAttribute('data-i18n-skip','');ov.style.cssText='position:fixed;inset:0;z-index:99999;background:#000a;display:flex;align-items:center;justify-content:center;padding:16px';
+  const box=document.createElement('div');box.style.cssText='background:#0b0b0d;border:1px solid #ff2bb8;border-radius:16px;padding:16px;width:min(340px,100%);color:#fff;font:14px system-ui';
+  box.innerHTML='<b style="font-size:16px;color:#ff4fa3"></b><p style="margin:6px 0 10px;color:#bbb;font-size:12px"></p>';box.firstChild.textContent=L.t;box.children[1].textContent=L.s;
+  const done=v=>{ov.remove();res(v)};
+  L.o.forEach((txt,i)=>{const b=document.createElement('button');b.textContent=txt;b.style.cssText='display:block;width:100%;margin:6px 0;padding:11px;border-radius:12px;border:1px solid '+(i===saved?'#ff2bb8':'#444')+';background:'+(i===saved?'#3a0f2c':'#16161a')+';color:#fff;font:600 14px system-ui';b.onclick=()=>{try{localStorage.setItem('pbs_exp_q',String(PBS_EXPQ_VAL[i]))}catch(e){}done(PBS_EXPQ_VAL[i])};box.appendChild(b)});
+  const c=document.createElement('button');c.textContent=L.c;c.style.cssText='display:block;width:100%;margin-top:8px;padding:9px;border-radius:12px;border:0;background:transparent;color:#aaa;font:600 13px system-ui';c.onclick=()=>done(null);box.appendChild(c);
+  ov.appendChild(box);document.body.appendChild(ov)})}
+// Monta um objeto 3DS direto em bytes (não guarda as listas de vértices depois).
+function pbs3dsObjChunk(name,matName,positions,uvs,faces){
+  const n=positions.length/3,f=faces.length/3;
+  const fb=new Uint8Array(2+f*8),fdv=new DataView(fb.buffer);fdv.setUint16(0,f,true);
+  for(let i=0;i<f;i++){const at=2+i*8;fdv.setUint16(at,faces[i*3],true);fdv.setUint16(at+2,faces[i*3+1],true);fdv.setUint16(at+4,faces[i*3+2],true);fdv.setUint16(at+6,7,true)}
+  const gb=new Uint8Array(f*2),gdv=new DataView(gb.buffer);for(let i=0;i<f;i++)gdv.setUint16(i*2,i,true);
+  const tri=[pbs3dsChunk(0x4110,[pbs3dsU16(n),pbs3dsF32(positions)])];
+  if(uvs)tri.push(pbs3dsChunk(0x4140,[pbs3dsU16(n),pbs3dsF32(uvs)]));
+  tri.push(pbs3dsChunk(0x4160,[pbs3dsF32([1,0,0,0,1,0,0,0,1,0,0,0])]));
+  tri.push(pbs3dsChunk(0x4120,[fb,pbs3dsChunk(0x4130,[pbs3dsStr(matName),pbs3dsU16(f),gb])]));
+  return pbs3dsChunk(0x4000,[pbs3dsStr(name),pbs3dsChunk(0x4100,tri)]);
+}
+function pbs3dsMatChunk(m){
+  const pct=(id,v)=>pbs3dsChunk(id,[pbs3dsChunk(0x0030,[pbs3dsU16(Math.round(Math.max(0,Math.min(100,v))))])]);
+  const rgb=(id,c)=>pbs3dsChunk(id,[pbs3dsChunk(0x0011,[Uint8Array.from(c)])]);
+  const parts=[pbs3dsChunk(0xA000,[pbs3dsStr(m.name)]),rgb(0xA010,m.color),rgb(0xA020,m.color),rgb(0xA030,[64,64,64]),pct(0xA040,10),pct(0xA041,0),pct(0xA050,(1-m.opacity)*100),pbs3dsChunk(0xA100,[pbs3dsU16(3)])];
+  if(m.twoSided)parts.push(pbs3dsChunk(0xA081,[]));
+  if(m.texture)parts.push(pbs3dsChunk(0xA200,[pbs3dsChunk(0x0030,[pbs3dsU16(100)]),pbs3dsChunk(0xA300,[pbs3dsStr(m.texture)]),pbs3dsChunk(0xA351,[pbs3dsU16(0)])]));
+  return pbs3dsChunk(0xAFFF,parts);
+}
+// Junta o arquivo 3DS SEM copiar tudo de novo: devolve a lista de pedaços + tamanho total.
+function pbs3dsAssemble(materials,objChunks){
+  const head=[pbs3dsChunk(0x3D3E,[pbs3dsU32(3)]),pbs3dsChunk(0x0100,[pbs3dsF32([1])]),...materials.map(pbs3dsMatChunk)];
+  let inner=0;for(const p of head)inner+=p.length;for(const p of objChunks)inner+=p.length;
+  const mk=(id,len)=>{const b=new Uint8Array(6),dv=new DataView(b.buffer);dv.setUint16(0,id,true);dv.setUint32(2,len,true);return b};
+  const ver=pbs3dsChunk(0x0002,[pbs3dsU32(3)]),ed=mk(0x3D3D,6+inner),main=mk(0x4D4D,6+ver.length+6+inner);
+  return{parts:[main,ver,ed,...head,...objChunks],size:6+ver.length+6+inner};
+}
+async function pbs3dsCollect(roots,onProg){
+  const LIM=65535,materials=[],matIndex=new Map(),textures=[],texIndex=new Map(),objChunks=[],objNames=new Set(),matNames=new Set(),texNames=new Set();
+  const stats={meshes:0,triangles:0,splits:0,objects:0,warnings:[]};
   const uniq=(set,base,max,fn)=>{base=(fn||pbs3dsAscii)(base).slice(0,max);let n=base,i=1;while(set.has(n.toLowerCase())){const suf='_'+(++i);n=base.slice(0,max-suf.length)+suf}set.add(n.toLowerCase());return n};
   function texInfo(map){const img=map&&(map.image||(map.source&&map.source.data));if(!img)return null;if(!(img.width||img.naturalWidth||img.videoWidth)){stats.warnings.push('Textura sem imagem utilizável foi ignorada.');return null}
     let t=texIndex.get(img);if(!t){t={file:uniq(texNames,'tex_'+String(textures.length+1).padStart(2,'0'),40)+'.png',image:img};texIndex.set(img,t);textures.push(t)}return t}
@@ -822,60 +1062,90 @@ function pbs3dsCollect(roots){
     let color=[173,176,185];if(mat&&mat.color){if(typeof mat.color.getHex==='function'){const h=mat.color.getHex();color=[(h>>16)&255,(h>>8)&255,h&255]}else color=[mat.color.r,mat.color.g,mat.color.b].map(v=>Math.round(Math.max(0,Math.min(1,v))*255))}
     const t=mat&&mat.map?texInfo(mat.map):null;let uvm=[1,0,0,1,0,0],flipY=false;
     if(t){const map=mat.map;if(map.matrixAutoUpdate&&typeof map.updateMatrix==='function')map.updateMatrix();const el=map.matrix&&map.matrix.elements;if(el)uvm=[el[0],el[1],el[3],el[4],el[6],el[7]];flipY=map.flipY===false}
-    e={index:materials.length,name:uniq(matNames,(mat&&mat.name)||'Material',40),color,opacity:mat&&typeof mat.opacity==='number'?mat.opacity:1,twoSided:!!(mat&&mat.side===2),texture:t?t.file:null,uvm,flipY};
+    e={index:materials.length,name:uniq(matNames,(mat&&mat.name)||'Material',40),color,opacity:mat&&typeof mat.opacity==='number'?mat.opacity:1,twoSided:!!(mat&&mat.side===2),texture:t?t.file:null,texRef:t||null,uvm,flipY};
     materials.push(e);matIndex.set(mat||'__default',e);return e}
-  for(const root of roots){
-    let rootMeshes=0,partNo=0;root.traverseVisible(n=>{if(n.isMesh&&!n.isInstancedMesh&&n.geometry)rootMeshes++});
-    root.traverseVisible(o=>{
-      if(!o.isMesh||o.isInstancedMesh||!o.geometry)return;
-      const g=o.geometry,pos=g.attributes&&g.attributes.position;if(!pos||!pos.count)return;
-      const uv=g.attributes.uv||null,idx=g.index,vc=pos.count,e=o.matrixWorld.elements;
-      const det=e[0]*(e[5]*e[10]-e[9]*e[6])-e[4]*(e[1]*e[10]-e[9]*e[2])+e[8]*(e[1]*e[6]-e[5]*e[2]),flip=det<0;
-      const wp=new Float32Array(vc*3);
-      // Three.js usa Y-up; o formato 3DS usa Z-up. Converte o ponto
-      // já transformado em mundo com rotação +90° no eixo X:
-      // (X, Y, Z) -> (X, -Z, Y). O eixo vertical permanece positivo.
-      for(let i=0;i<vc;i++){
-        const x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i);
-        const wx=e[0]*x+e[4]*y+e[8]*z+e[12];
-        const wy=e[1]*x+e[5]*y+e[9]*z+e[13];
-        const wz=e[2]*x+e[6]*y+e[10]*z+e[14];
-        wp[i*3]=wx;
-        wp[i*3+1]=-wz;
-        wp[i*3+2]=wy;
+  // buffers reaproveitados entre as malhas (nada de arrays de números JS)
+  const P=new PbsGrow(Float32Array,4096),U=new PbsGrow(Float32Array,4096),F=new PbsGrow(Uint16Array,4096),USED=new PbsGrow(Int32Array,2048);
+  let remap=new Int32Array(0);
+  const list=[];
+  for(const root of roots){let rm=0;root.traverseVisible(n=>{if(n.isMesh&&!n.isInstancedMesh&&n.geometry)rm++});root.traverseVisible(o=>{if(o.isMesh&&!o.isInstancedMesh&&o.geometry)list.push({o,root,rm})})}
+  const partNos=new Map();let done=0;
+  for(const {o,root,rm} of list){
+    done++;if(onProg)onProg(done/list.length);await pbsYield();
+    const g=o.geometry,pos=g.attributes&&g.attributes.position;if(!pos||!pos.count)continue;
+    const uv=g.attributes.uv||null,idx=g.index,vc=pos.count,e=o.matrixWorld.elements;
+    const det=e[0]*(e[5]*e[10]-e[9]*e[6])-e[4]*(e[1]*e[10]-e[9]*e[2])+e[8]*(e[1]*e[6]-e[5]*e[2]),flip=det<0;
+    const mats=Array.isArray(o.material)?o.material:[o.material],total=idx?idx.count:vc;
+    const groups=g.groups&&g.groups.length?g.groups:[{start:0,count:total,materialIndex:0}];
+    let pn=partNos.get(root)||0;
+    const baseName=o===root?(root.name||'Objeto'):(rm===1?(root.name||o.name||'Objeto'):((root.name?root.name+'_':'')+(o.name||('parte'+(partNos.set(root,++pn),pn)))));
+    if(remap.length<vc)remap=new Int32Array(Math.max(vc,remap.length*2));
+    remap.fill(-1,0,vc);
+    stats.meshes++;
+    for(const gr of groups){
+      const mi=matInfo(mats[gr.materialIndex]||mats[0]),start=gr.start||0,count=Math.min(gr.count,total-start),tris=Math.floor(count/3),useUV=!!(mi.texture&&uv);
+      if(tris<=0)continue;
+      let parts=0;P.n=U.n=F.n=USED.n=0;
+      const flush=()=>{if(!F.n)return;parts++;
+        objChunks.push(pbs3dsObjChunk(uniq(objNames,baseName,60,pbs3dsName),mi.name,P.out(),useUV?U.out():null,F.out()));stats.objects++;
+        for(let k=0;k<USED.n;k++)remap[USED.a[k]]=-1;P.n=U.n=F.n=USED.n=0};
+      const loc=v=>{let r=remap[v];if(r>=0)return r;r=USED.n;remap[v]=r;USED.p1(v);
+        const x=pos.getX(v),y=pos.getY(v),z=pos.getZ(v);
+        // Three.js é Y-up e o 3DS é Z-up: (X,Y,Z) -> (X,-Z,Y), já em coordenadas de mundo.
+        P.p3(e[0]*x+e[4]*y+e[8]*z+e[12],-(e[2]*x+e[6]*y+e[10]*z+e[14]),e[1]*x+e[5]*y+e[9]*z+e[13]);
+        if(useUV){const u=uv.getX(v),w=uv.getY(v),m=mi.uvm;let nv=m[1]*u+m[3]*w+m[5];if(mi.flipY)nv=1-nv;U.p2(m[0]*u+m[2]*w+m[4],nv)}
+        return r};
+      for(let t=0;t<tris;t++){
+        const s=start+t*3,a=idx?idx.getX(s):s,b=idx?idx.getX(s+1):s+1,c=idx?idx.getX(s+2):s+2;
+        if(a>=vc||b>=vc||c>=vc)continue;
+        const fresh=(remap[a]<0?1:0)+(remap[b]<0&&b!==a?1:0)+(remap[c]<0&&c!==a&&c!==b?1:0);
+        if(USED.n+fresh>LIM||F.n/3+1>LIM)flush();
+        const la=loc(a),lb=loc(b),lc=loc(c);
+        if(flip)F.p3(la,lc,lb);else F.p3(la,lb,lc);
+        stats.triangles++;
       }
-      const mats=Array.isArray(o.material)?o.material:[o.material],total=idx?idx.count:vc;
-      const groups=g.groups&&g.groups.length?g.groups:[{start:0,count:total,materialIndex:0}];
-      const baseName=o===root?(root.name||'Objeto'):(rootMeshes===1?(root.name||o.name||'Objeto'):((root.name?root.name+'_':'')+(o.name||('parte'+(++partNo))))),remap=new Int32Array(vc).fill(-1);
-      stats.meshes++;
-      for(const gr of groups){
-        const mi=matInfo(mats[gr.materialIndex]||mats[0]),start=gr.start||0,count=Math.min(gr.count,total-start),tris=Math.floor(count/3);
-        if(tris<=0)continue;
-        let used=[],lp=[],lu=[],lf=[],parts=0;
-        const flush=()=>{if(!lf.length)return;parts++;
-          objects.push({name:uniq(objNames,baseName,60,pbs3dsName),positions:Float32Array.from(lp),uvs:mi.texture&&uv?Float32Array.from(lu):null,faces:Uint16Array.from(lf),material:mi.index});
-          for(const u of used)remap[u]=-1;used=[];lp=[];lu=[];lf=[]};
-        for(let t=0;t<tris;t++){
-          const s=start+t*3,tri=idx?[idx.getX(s),idx.getX(s+1),idx.getX(s+2)]:[s,s+1,s+2];
-          if(tri[0]>=vc||tri[1]>=vc||tri[2]>=vc)continue;
-          const fresh=tri.filter((v,k)=>remap[v]<0&&tri.indexOf(v)===k).length;
-          if(used.length+fresh>LIM||lf.length/3+1>LIM)flush();
-          const loc=tri.map(v=>{if(remap[v]<0){remap[v]=used.length;used.push(v);lp.push(wp[v*3],wp[v*3+1],wp[v*3+2]);
-            if(mi.texture&&uv){const u=uv.getX(v),w=uv.getY(v),m=mi.uvm;let nu=m[0]*u+m[2]*w+m[4],nv=m[1]*u+m[3]*w+m[5];if(mi.flipY)nv=1-nv;lu.push(nu,nv)}}return remap[v]});
-          if(flip)lf.push(loc[0],loc[2],loc[1]);else lf.push(loc[0],loc[1],loc[2]);
-          stats.triangles++}
-        flush();if(parts>1)stats.splits+=parts-1;
-      }
-    });
+      flush();if(parts>1)stats.splits+=parts-1;
+    }
   }
-  return{model:{materials,objects},textures,stats};
+  return{materials,objChunks,textures,stats};
 }
-async function pbs3dsEncodeTexture(img){
+// Reduz a textura antes de gerar o PNG: o canvas já nasce pequeno (era o canvas em tamanho original que estourava a memória).
+async function pbs3dsEncodeTexture(img,maxSide){
   const w=img.naturalWidth||img.videoWidth||img.width,h=img.naturalHeight||img.videoHeight||img.height;
   if(!w||!h)throw new Error('imagem sem dimensões');
-  const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);
+  const big=Math.max(w,h),sc=(maxSide&&big>maxSide)?maxSide/big:1,cw=Math.max(1,Math.round(w*sc)),ch=Math.max(1,Math.round(h*sc));
+  let c=document.createElement('canvas');c.width=cw;c.height=ch;
+  const cx=c.getContext('2d');cx.imageSmoothingQuality='high';cx.drawImage(img,0,0,cw,ch);
   const blob=await new Promise((res,rej)=>c.toBlob(b=>b?res(b):rej(new Error('falha ao gerar PNG')),'image/png'));
-  return new Uint8Array(await blob.arrayBuffer());
+  c.width=c.height=0;c=null;
+  return blob;
+}
+async function pbsExport3dsOnce(roots,maxSide){
+  pbsExpProg('Lendo o mapa…',2);
+  const {materials,objChunks,textures,stats}=await pbs3dsCollect(roots,p=>pbsExpProg('Lendo malhas… '+Math.round(p*100)+'%',p*45));
+  if(!objChunks.length){pbsExpProg(null);alert('Nenhuma malha 3D foi encontrada para exportar.');return null}
+  const rec=projectRecords.find(p=>p.id===activeProjectId),base=pbs3dsAscii((rec&&rec.name)||'pbs-map').slice(0,40);
+  const entries=[],failed=new Set();
+  // Texturas uma por vez: gera, calcula o CRC e solta a memória antes da próxima.
+  let ti=0;
+  for(const t of textures){
+    ti++;pbsExpProg('Texturas '+ti+'/'+textures.length+'…',45+45*ti/textures.length);await pbsYield(true);
+    try{const blob=await pbs3dsEncodeTexture(t.image,maxSide);const crc=zipCRC32(new Uint8Array(await blob.arrayBuffer()));entries.push({name:'textures/'+t.file,blob,size:blob.size,crc})}
+    catch(err){failed.add(t.file);stats.warnings.push('Textura '+t.file+' não pôde ser exportada: '+(err&&err.message||err))}
+    t.image=null;
+  }
+  materials.forEach(m=>{if(m.texture&&failed.has(m.texture))m.texture=null;m.texRef=null});
+  pbsExpProg('Montando o pacote…',92);await pbsYield(true);
+  const asm=pbs3dsAssemble(materials,objChunks);let crc=0xffffffff;for(const p of asm.parts)crc=zipCRC32Upd(crc,p);crc=(crc^0xffffffff)>>>0;
+  entries.unshift({name:'tiles/LINHAS/'+base+'.3ds',blob:new Blob(asm.parts),size:asm.size,crc});
+  asm.parts.length=0;objChunks.length=0;
+  const used=new Set(entries.map(e=>e.name.toLowerCase())),unresolved=[];
+  entries.push(...pbsTxtPackEntries(pbsTxts,used,unresolved));
+  if(unresolved.length)stats.warnings.push('TXT sem pasta definida (foram para a raiz do pacote): '+unresolved.join(', '));
+  const zip=zipStore(entries);entries.length=0;
+  pbsExpProg('Salvando…',97);await pbsYield(true);
+  downloadBlob(zip,base+'.zip');
+  return{stats,textures:textures.length-failed.size};
 }
 async function exportProject3DSZip(){
   const transformWasAttached=transform.parent===scene;
@@ -884,23 +1154,20 @@ async function exportProject3DSZip(){
     detachMultiGroup();scene.updateMatrixWorld(true);
     const roots=items.filter(o=>o&&!(o.userData&&o.userData.hidden)&&o.visible!==false);
     if(!roots.length){alert('Não há objetos visíveis no projeto para exportar.');return false}
-    notifyPBS('Gerando .3DS, texturas e TXT…');
-    const {model,textures,stats}=pbs3dsCollect(roots);
-    if(!model.objects.length){alert('Nenhuma malha 3D foi encontrada para exportar.');return false}
-    const rec=projectRecords.find(p=>p.id===activeProjectId),base=pbs3dsAscii((rec&&rec.name)||'pbs-map').slice(0,40);
-    const entries=[],failed=new Set();
-    // Estrutura do ZIP = estrutura do mapa: textures/, tiles/LINHAS/ (+ subpastas dos TXT).
-    for(const t of textures){try{entries.push({name:'textures/'+t.file,data:await pbs3dsEncodeTexture(t.image)})}catch(err){failed.add(t.file);stats.warnings.push('Textura '+t.file+' não pôde ser exportada: '+(err&&err.message||err))}}
-    model.materials.forEach(m=>{if(m.texture&&failed.has(m.texture))m.texture=null});
-    entries.unshift({name:'tiles/LINHAS/'+base+'.3ds',data:pbs3dsBuild(model)});
-    const used=new Set(entries.map(e=>e.name.toLowerCase())),unresolved=[];
-    entries.push(...pbsTxtPackEntries(pbsTxts,used,unresolved));
-    if(unresolved.length)stats.warnings.push('TXT sem pasta definida (foram para a raiz do pacote): '+unresolved.join(', '));
-    downloadBlob(zipStore(entries),base+'.zip');
-    notifyPBS('Pacote exportado: '+model.objects.length+' malha(s) · '+stats.triangles+' triângulos · '+textures.length+' textura(s) · '+pbsTxts.length+' TXT.');
-    if(stats.warnings.length)alert('Exportação concluída com avisos:\n\n'+[...new Set(stats.warnings)].join('\n'));
+    let q=await pbsExportQuality();if(q===null)return false;
+    const ladder=[0,2048,1024,512],tries=ladder.slice(ladder.indexOf(q)>=0?ladder.indexOf(q):2);
+    let res=null,lastErr=null;
+    for(const side of tries){
+      try{res=await pbsExport3dsOnce(roots,side);lastErr=null;break}
+      catch(err){lastErr=err;console.error('PBS 3DS export error',err);if(side===512)break;notifyPBS('Memória baixa: tentando de novo com texturas menores…');await pbsYield(true)}
+    }
+    pbsExpProg(null);
+    if(lastErr)throw lastErr;
+    if(!res)return false;
+    notifyPBS('Pacote exportado: '+res.stats.objects+' malha(s) · '+res.stats.triangles+' triângulos · '+res.textures+' textura(s) · '+pbsTxts.length+' TXT.');
+    if(res.stats.warnings.length)alert('Exportação concluída com avisos:\n\n'+[...new Set(res.stats.warnings)].join('\n'));
     return true;
-  }catch(err){console.error('PBS 3DS export error',err);alert('Falha ao exportar o .3DS.\n\nDetalhe: '+(err&&err.message||err));return false}
+  }catch(err){pbsExpProg(null);console.error('PBS 3DS export error',err);alert('Falha ao exportar o .3DS.\n\nDetalhe: '+(err&&err.message||err)+'\n\nDica: escolha "Leve · 512 px" na qualidade das texturas.');return false}
   finally{if(transformWasAttached&&!transform.parent)scene.add(transform)}
 }
 document.getElementById('export3dsBtn').onclick=exportProject3DSZip;
@@ -1324,6 +1591,11 @@ if(idx.length===3)tris.push([idx[0],idx[1],idx[2]]);return tris}
 function pbsCapTris(loops,n,nrm){const out=[];const ax=Math.abs(n[0])<.9?[1,0,0]:[0,1,0];let u=[n[1]*ax[2]-n[2]*ax[1],n[2]*ax[0]-n[0]*ax[2],n[0]*ax[1]-n[1]*ax[0]];const ul=Math.hypot(...u);u=u.map(x=>x/ul);const v=[n[1]*u[2]-n[2]*u[1],n[2]*u[0]-n[0]*u[2],n[0]*u[1]-n[1]*u[0]];
 loops.forEach(loop=>{const p2=loop.map(p=>[p[0]*u[0]+p[1]*u[1]+p[2]*u[2],p[0]*v[0]+p[1]*v[1]+p[2]*v[2]]);pbsEarClip(p2).forEach(t=>{let a=loop[t[0]],b=loop[t[1]],c=loop[t[2]];const e1=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],e2=[c[0]-a[0],c[1]-a[1],c[2]-a[2]];const cr=[e1[1]*e2[2]-e1[2]*e2[1],e1[2]*e2[0]-e1[0]*e2[2],e1[0]*e2[1]-e1[1]*e2[0]];if(cr[0]*nrm[0]+cr[1]*nrm[1]+cr[2]*nrm[2]<0){const tmp=b;b=c;c=tmp}out.push({t:[a,b,c],uv:[a,b,c].map(p=>[p[0]*u[0]+p[1]*u[1]+p[2]*u[2],p[0]*v[0]+p[1]*v[1]+p[2]*v[2]])})})});return out}
 
+// Malha fechada (sem bordas abertas)? Planos e superfícies abertas NÃO ganham tampa no corte: só são divididos.
+function pbsMeshClosed(P){const q=1e4,vk=new Map();let nv=0;const id=i=>{const k=Math.round(P[i*3]*q)+'_'+Math.round(P[i*3+1]*q)+'_'+Math.round(P[i*3+2]*q);let v=vk.get(k);if(v===undefined){v=nv++;vk.set(k,v)}return v};
+const T=Math.floor(P.length/9);if(!T)return false;const ec=new Map();
+for(let t=0;t<T;t++){const a=id(t*3),b=id(t*3+1),c=id(t*3+2);if(a===b||b===c||a===c)continue;for(const [x,y] of [[a,b],[b,c],[c,a]]){const k=x<y?x+'|'+y:y+'|'+x;ec.set(k,(ec.get(k)||0)+1)}}
+if(!ec.size)return false;for(const n of ec.values())if(n%2!==0)return false;return true}
 // ===== PBS V0.26.2-4: corte por percurso (vários segmentos) =====
 function pbsPolyCut(src,C,f,P){const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],cr=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],dt=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],nm=a=>{const l=Math.hypot(a[0],a[1],a[2])||1;return[a[0]/l,a[1]/l,a[2]/l]};
 const n=P.length-1;if(n<1)return null;const t=[];for(let i=0;i<n;i++)t.push(nm(sub(P[i+1],P[i])));
@@ -1362,7 +1634,7 @@ $('pbsCutClose')?.addEventListener('click',()=>setActive(false));
 document.querySelectorAll('[data-rail],[data-pbsside]').forEach(b=>b.addEventListener('click',()=>{if(active)setActive(false)}));
 window.__pbsKnifeActive=()=>active;
 const rcK=new THREE.Raycaster(),ndK=new THREE.Vector2();
-window.__pbsKnifeTap=e=>{const meshes=[];targets().forEach(o=>o.traverse(m=>{if(m.isMesh&&!m.userData.pbsTemp&&m.visible&&m.geometry?.attributes?.position)meshes.push(m)}));const r=rectK();ndK.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);rcK.setFromCamera(ndK,camera);const h=rcK.intersectObjects(meshes,false)[0];if(!h){say(kt('miss'));return}
+window.__pbsKnifeTap=e=>{const meshes=[];targets().forEach(o=>o.traverse(m=>{if(m.isMesh&&!m.userData.pbsTemp&&m.visible&&m.geometry?.attributes?.position)meshes.push(m)}));const r=rectK();ndK.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);rcK.setFromCamera(ndK,camera);const sv=meshes.map(m=>{const a=Array.isArray(m.material)?m.material:[m.material];const o=a.map(x=>x&&x.side);a.forEach(x=>{if(x)x.side=THREE.DoubleSide});return {a,o}});let h;try{h=rcK.intersectObjects(meshes,false)[0]}finally{sv.forEach(({a,o})=>a.forEach((x,i)=>{if(x)x.side=o[i]}))}if(!h){say(kt('miss'));return}
  if(pts.length){const q=toScr(pts[pts.length-1]);if(q&&Math.hypot(q[0]-(e.clientX-r.left),q[1]-(e.clientY-r.top))<10)return}if(pts.length>=40){say(kt('max'));return}pts.push(h.point.clone());updInfo();draw()};
 $('pbsCutUndo')?.addEventListener('click',()=>{pts.pop();updInfo();draw()});
 $('pbsCutCancel')?.addEventListener('click',()=>{pts=[];flip=false;updInfo();draw()});
@@ -1374,7 +1646,7 @@ function adopt(mesh,name){mesh.name=name;mesh.castShadow=true;mesh.receiveShadow
 function addCaps2(part,list){list.forEach(({c,n})=>{c.t.forEach(p=>{part.P.push(p[0],p[1],p[2]);part.N.push(n[0],n[1],n[2])});c.uv.forEach(q=>part.U.push(q[0]*.25,q[1]*.25));part.M.push(0)})}
 function doCut(mode){if(pts.length<2){say(kt('need'));return}const list=targets().filter(o=>!o.userData.locked);if(!list.length){say(kt('locked'));return}detachMultiGroup();scene.updateMatrixWorld(true);camera.updateMatrixWorld(true);
  const wantCap=!!$('pbsCutCap')?.checked;const C=camera.position.toArray(),fw=camera.getWorldDirection(new THREE.Vector3()).toArray(),P=pts.map(p=>p.toArray());
- const plan=[];let cutCount=0,bad=false;for(const o of list){const parts=[];o.traverse(m=>{if(!m.isMesh||m.userData.pbsTemp||!m.geometry?.attributes?.position)return;const src=meshTris(m);const r=pbsPolyCut(src,C,fw,P);if(!r){bad=true;return}const mats=Array.isArray(m.material)?m.material:[m.material];if(r.pos.M.length&&r.neg.M.length){cutCount++;if(wantCap&&r.segs.length){const loops=pbsCutLoops(r.segs);if(loops.length){const cp=pbsLoopCaps(loops,r.refN);addCaps2(r.pos,cp.posCaps);addCaps2(r.neg,cp.negCaps)}}}parts.push({m,r,mats})});plan.push({o,parts})}
+ const plan=[];let cutCount=0,bad=false;for(const o of list){const parts=[];o.traverse(m=>{if(!m.isMesh||m.userData.pbsTemp||!m.geometry?.attributes?.position)return;const src=meshTris(m);const r=pbsPolyCut(src,C,fw,P);if(!r){bad=true;return}const mats=Array.isArray(m.material)?m.material:[m.material];if(r.pos.M.length&&r.neg.M.length){cutCount++;if(wantCap&&r.segs.length&&pbsMeshClosed(src.P)){const loops=pbsCutLoops(r.segs);if(loops.length){const cp=pbsLoopCaps(loops,r.refN);addCaps2(r.pos,cp.posCaps);addCaps2(r.neg,cp.negCaps)}}}parts.push({m,r,mats})});plan.push({o,parts})}
  if(!cutCount){say(bad?kt('badpath'):kt('nocross'));return}
  pushHistory();const out=[];const leftKey=flip?'neg':'pos',rightKey=flip?'pos':'neg';
  plan.forEach(({o,parts})=>{const base=o.name||'Objeto';items=items.filter(x=>x!==o);if(o.parent)o.parent.remove(o);parts.forEach((p,pi)=>{const suf=parts.length>1?' ('+(pi+1)+')':'';if(mode==='keep'){const both={P:[...p.r.pos.P,...p.r.neg.P],N:[...p.r.pos.N,...p.r.neg.N],U:[...p.r.pos.U,...p.r.neg.U],M:[...p.r.pos.M,...p.r.neg.M]};const mm=buildMesh(both,p.mats);if(mm){adopt(mm,base+suf);out.push(mm)}}else{const sides=mode==='sep'?[['esq.',leftKey],['dir.',rightKey]]:mode==='delL'?[['dir.',rightKey]]:[['esq.',leftKey]];sides.forEach(([lab,k])=>{const mm=buildMesh(p.r[k],p.mats);if(mm){adopt(mm,base+suf+' · '+lab);out.push(mm)}})}})});
@@ -1777,7 +2049,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 </script>
 <script>/* PBS V0.26.2: Centro de Aprendizado + Novidades + Feedback */
 (function(){
-const VER='V0.26.2-4 - Development Test',MAIL='pbsmapstudiofeedbacksupport@gmail.com';
+const VER='V0.26.2-5 - Development Test',MAIL='pbsmapstudiofeedbacksupport@gmail.com';
 const LG=['pt','en','es','fr'];const lang=()=>{let l='pt';try{l=localStorage.getItem('pbs_lang')||((document.getElementById('nLang')?.textContent.match(/[A-Z]{2}/)||['PT'])[0].toLowerCase())}catch(e){}return LG.indexOf(l)<0?'pt':l};
 const pick=(a)=>{const i=LG.indexOf(lang());return a[i]!=null&&a[i]!==''?a[i]:(a[1]||a[0])};
 const lsGet=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:v}catch(e){return d}};const lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
@@ -1843,7 +2115,7 @@ function renderTool(id,first){const t=T.find(x=>x.id===id);const bx=LM.firstChil
  bx.innerHTML=h;bx.querySelector('[data-c]').onclick=()=>LM.classList.remove('open');bx.querySelector('[data-b]').onclick=()=>renderList(first);const d=bx.querySelector('[data-d]');if(d)d.onclick=()=>{let a=done();a=a.includes(t.id)?a.filter(x=>x!==t.id):a.concat(t.id);setDone(a);renderTool(id,first)}}
 function openLearn(first){q='';renderList(!!first);LM.classList.add('open')}
 // Novidades
-const REL=[{v:'V0.26.2-4 - Development Test',d:'2026-12-10',nw:[['Knife / Slice ponto a ponto: toque no objeto para marcar o percurso, com cortes retos, inclinados e de vários segmentos.','Point-by-point Knife / Slice: tap the object to mark the path, with straight, slanted and multi-segment cuts.'],['Knife: desfazer ponto, reiniciar percurso e cortar várias vezes sem fechar a ferramenta.','Knife: undo point, restart path and cut several times without closing the tool.'],
+const REL=[{v:'V0.26.2-5 - Development Test',d:'2026-12-12',nw:[['Importação de projetos .prisma (Prisma 3D): objetos, hierarquia, posição, rotação, escala, materiais e texturas, direto pelo botão Importar — sem precisar exportar OBJ.','Import of Prisma 3D .prisma projects: objects, hierarchy, position, rotation, scale, materials and textures, straight from the Import button — no OBJ export needed.']],im:[['Exportação do .3DS bem mais leve: texturas reduzidas antes de virar PNG, malhas montadas em blocos e pacote ZIP sem cópias extras (cerca de metade da memória e várias vezes mais rápido).','3DS export is much lighter: textures are downscaled before becoming PNG, meshes are built in blocks and the ZIP package avoids extra copies (about half the memory and several times faster).'],['Nova escolha de qualidade das texturas ao exportar (Leve 512, Padrão 1024, Alta 2048 ou Original), com barra de progresso.','New texture quality choice when exporting (Light 512, Standard 1024, High 2048 or Original), with a progress bar.'],['Se faltar memória, o app tenta de novo sozinho com texturas menores.','If memory runs out, the app automatically retries with smaller textures.'],['Texturas do .prisma são reduzidas na importação para poupar memória do celular.','Textures from .prisma files are downscaled on import to save phone memory.']],fx:[['Barra lateral do editor: nomes voltaram ao tamanho pequeno e os ícones reapareceram.','Editor side bar: names are small again and the icons are back.'],['Knife / Slice agora corta planos e superfícies abertas (de um objeto 3D ou soltos), inclusive vistos por trás, sem criar tampa falsa.','Knife / Slice now cuts planes and open surfaces (part of a 3D object or standalone), even seen from behind, without adding a fake cap.'],['Corrigido o fechamento forçado do app (OutOfMemoryError) ao salvar o mapa exportado no Android: o arquivo agora é gravado em pedaços pequenos.','Fixed the forced close (OutOfMemoryError) when saving the exported map on Android: the file is now written in small pieces.']]},{v:'V0.26.2-4 - Development Test',d:'2026-12-10',nw:[['Knife / Slice ponto a ponto: toque no objeto para marcar o percurso, com cortes retos, inclinados e de vários segmentos.','Point-by-point Knife / Slice: tap the object to mark the path, with straight, slanted and multi-segment cuts.'],['Knife: desfazer ponto, reiniciar percurso e cortar várias vezes sem fechar a ferramenta.','Knife: undo point, restart path and cut several times without closing the tool.'],
 ['Editor de Malha (Mesh Editor): modos Objeto, Vértice, Aresta e Face na barra esquerda, com seleção múltipla por toque, X-Ray para componentes escondidos e desfazer/refazer.','Mesh Editor: Object, Vertex, Edge and Face modes on the left bar, with multi-select by tap, X-Ray for hidden components and undo/redo.'],
 ['Ferramentas por elemento: vértice move; aresta move, gira e estica; face move, gira, estica, corta e extrude.','Per-element tools: vertex moves; edge moves, rotates and stretches; face moves, rotates, stretches, cuts and extrudes.'],
 ['Gizmo dinâmico: acompanha o centro da face, aresta, vértice ou a origem do objeto.','Dynamic gizmo: follows the center of the face, edge, vertex or the object origin.'],
@@ -1984,13 +2256,12 @@ setTimeout(apply,0);window.addEventListener('pbslangchange',apply)})();</script>
 body.pbsKnife #pbsActBar,body.pbsKnife #pbsEditBars{display:none!important}
 @media(max-height:600px){#pbsCutCard.pbsCutCard{bottom:42px;width:min(250px,calc(100% - 140px))}#pbsCutCard .g button{padding:3px;font-size:10px}}
 .editorrail{overflow-y:auto;max-height:calc(100% - 12px);scrollbar-width:none}.editorrail::-webkit-scrollbar{display:none}
-.editorrail button .ic{font-size:inherit;line-height:1}
-.editorrail button .rl{font-size:8px;line-height:1;color:#ffd1f1;opacity:.92;margin-top:2px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:clip;text-align:center;font-weight:600;letter-spacing:0}
+.editorrail button small{white-space:nowrap;max-width:100%;overflow:visible;text-align:center;line-height:1.05}
 .editorrail button{min-height:50px!important;padding:4px 1px!important}
-@media(max-height:600px){.editorrail button{min-height:42px!important}.editorrail button .rl{font-size:7px}}
+@media(max-height:600px){.editorrail button{min-height:42px!important}}
 </style>
 <script>(function(){const LG=['pt','en','es','fr'];const lang=()=>{let l='pt';try{l=localStorage.getItem('pbs_lang')||((document.getElementById('nLang')?.textContent.match(/[A-Z]{2}/)||['PT'])[0].toLowerCase())}catch(e){}return Math.max(0,LG.indexOf(l))};
 const RL={'data-rail=select':['Selecionar','Select','Selec.','Sélect.'],'data-rail=move':['Mover','Move','Mover','Déplacer'],'data-rail=rotate':['Girar','Rotate','Girar','Pivoter'],'data-rail=scale':['Escala','Scale','Escala','Échelle'],'data-rail=face':['Face','Face','Cara','Face'],'data-pbsrail=box':['Caixa','Box','Caja','Boîte'],'data-pbsrail=lasso':['Laço','Lasso','Lazo','Lasso'],'data-rail=objects':['Objetos','Objects','Objetos','Objets'],'data-rail=texture':['Textura','Texture','Textura','Texture'],'data-rail=layers':['Camadas','Layers','Capas','Calques'],'data-rail=settings':['Config.','Settings','Ajustes','Réglages'],'data-rail=tutorial':['Ajuda','Help','Ayuda','Aide'],'data-pbsside=pbsPosCard':['Posição','Position','Posición','Position'],'data-pbsside=pbsCutToolsCard':['Corte','Cut','Corte','Coupe'],'data-pbsside=pbsModelsCard':['Modelos','Models','Modelos','Modèles']};
-function apply(){Object.keys(RL).forEach(k=>{const [at,v]=k.split('=');document.querySelectorAll('.editorrail button['+at+'="'+v+'"]').forEach(b=>{let ic=b.querySelector('.ic'),rl=b.querySelector('.rl');if(!ic){const tx=b.textContent.trim();b.textContent='';ic=document.createElement('span');ic.className='ic';ic.textContent=tx;rl=document.createElement('span');rl.className='rl';b.appendChild(ic);b.appendChild(rl);b.setAttribute('data-i18n-skip','');ic.setAttribute('data-i18n-skip','');rl.setAttribute('data-i18n-skip','')}rl.textContent=RL[k][lang()]})})}
+function apply(){Object.keys(RL).forEach(k=>{const [at,v]=k.split('=');document.querySelectorAll('.editorrail button['+at+'="'+v+'"]').forEach(b=>{let sm=b.querySelector('small');if(!sm){const tx=b.textContent.trim();b.textContent='';const sp=document.createElement('span');sp.textContent=tx;sm=document.createElement('small');b.appendChild(sp);b.appendChild(sm);b.setAttribute('data-i18n-skip','')}sm.setAttribute('data-i18n-skip','');sm.textContent=RL[k][lang()]})})}
 apply();setTimeout(apply,0);setTimeout(apply,1500);window.addEventListener('pbslangchange',apply)})();</script>
 </body></html>
